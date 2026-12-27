@@ -60,4 +60,8 @@ The Nano cannot act as a USB joystick by itself, so a small Python program on th
 
 The stick's thread is only in the STL files. In the STEP file those two surfaces are plain.
 
+## Licence
+
+[Creative Commons BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): you may build it, share it and change it, as long as you credit AndreyPerbosky and do not use it commercially. The full text is in [LICENSE](LICENSE).
+
 This is a hobby project, not connected with Condor. Build it at your own risk.
