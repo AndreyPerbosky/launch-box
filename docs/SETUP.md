@@ -31,6 +31,25 @@ Start `launch_box_app.py` before Condor and leave its window open.
 
 **Something moves the wrong way?** Open `stick_config.json` and change `invert` for that control. Left/right and fore/aft swapped? Change `swap_stick`. Controls not quite still in the middle? Raise `dead` a little.
 
+### The filters
+
+The parts are cheap, so the app cleans every reading before Condor sees it. It only corrects the hardware: it does not fly for you.
+
+| Control | What the app does |
+|---|---|
+| All | Drops single wrong readings. If a wire comes loose, it holds the last good value, eases the control to a safe place (stick and rudder centred, airbrake closed) and shows for example `CHECK AIRBRAKE` on the LCD |
+| Stick, rudder | Calms a shaky hand, with 20 to 40 ms of delay. Softer near the centre. Takes the centre again at every start, so let go of them when you start the app |
+| Airbrake | Locks shut near the closed end, and is fully open a little before the end stop |
+| Trim | Ignores jumps and glides to the new setting. The LCD shows the trim while you change it |
+
+To change them, close the app and edit `stick_config.json`:
+
+- `"expo"`: how soft roll, pitch and rudder are near the centre. 0 is a straight line, 0.35 is the default for the stick.
+- `"trim_points"`: only for a trim pot that is uneven or partly worn. Give the readings for full one way, neutral and full the other way, going up: `[[115, -1], [270, 0], [520, 1]]`.
+- `"filters": false` turns everything off.
+
+If these lines are not in the file yet, run the calibration once. `python test_filters.py` checks the filters without the hardware.
+
 ## 3. Condor
 
 1. Assign the axes and buttons of "vJoy Device":
@@ -42,6 +61,10 @@ Start `launch_box_app.py` before Condor and leave its window open.
 | Rudder | Rz |
 | Trim | Slider |
 | PTT, VIEW, GEAR, REL, stick click | Buttons 1 to 5 |
+
+Assign the buttons too: Condor does nothing with GEAR or REL until you do. VIEW works by itself, through the app.
+
+Condor has its own non-linearity setting for each control. It adds to the app's `expo`, so use one or the other.
 
 2. For the LCD, open `Settings\UDP.ini` in the folder where Condor is installed (normally `C:\Condor3`) and set:
 
