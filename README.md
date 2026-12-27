@@ -1,0 +1,53 @@
+# LAUNCH BOX
+
+A compact, wired, 3D-printed joystick for [Condor 3](https://www.condorsoaring.com/), made to fit in a laptop bag.
+
+![LAUNCH BOX](docs/images/1_pilot_view.png)
+
+- Stick with a real grip (roll and pitch) that unscrews for travel
+- Rudder rocker, brought back to the middle by a rubber band
+- Airbrake lever and trim wheel
+- Four buttons: push to talk, look around, gear, release. The stick clicks too
+- LCD with airspeed, altitude, vario and yaw string, live from Condor
+- A cover that holds the grip and the USB cable
+
+The box is 180 x 100 x 42 mm. With the travel cover on it is 184 x 104 x 69 mm, with the grip and cable inside.
+
+![With the travel cover](docs/images/2_travel_cover.png)
+
+## Please read first
+
+- **The trim in these files has not been printed yet.** My own box uses a different trim potentiometer. For this version I redesigned the trim round a third standard B10K, so all three pots are the same. The lid, base and trim wheel here are checked in CAD and sliced, but nobody has built them. The other controls work the way they do in my box.
+- If you want to be careful, print the base and the small parts first and try your pots, buttons and screen on them before the lid.
+- Cheap parts vary. Measure yours against the sizes in the [parts list](docs/BOM.md).
+- The look-around button and its automatic rudder are tested on the bench, not in long flights. See the [setup guide](docs/SETUP.md).
+
+## How it works
+
+```
+controls -> Arduino Nano -> USB -> launch_box_app.py -> vJoy -> Condor
+LCD      <- Arduino Nano <- USB <- launch_box_app.py <- UDP  <- Condor
+```
+
+The Nano cannot act as a USB joystick by itself, so a small Python program on the PC passes the controls to vJoy, a free virtual joystick. Windows only.
+
+## Build it
+
+1. Buy the parts: [docs/BOM.md](docs/BOM.md)
+2. Print: [docs/PRINTING.md](docs/PRINTING.md). Bambu Studio project: [print/launch_box.3mf](print/launch_box.3mf)
+3. Wire and assemble: [docs/BUILD.md](docs/BUILD.md). Wiring sheets to print: [docs/wiring.pdf](docs/wiring.pdf)
+4. Set up the PC and Condor: [docs/SETUP.md](docs/SETUP.md)
+
+## What is in here
+
+| Folder | Content |
+|---|---|
+| `print/` | Bambu Studio project and all STL files |
+| `cad/` | STEP file of every part, and the script that draws them in Rhino 8 |
+| `firmware/` | Arduino sketch for the Nano |
+| `app/` | PC program, input test and self-tests |
+| `docs/` | Parts list, print, build and setup guides, wiring sheets |
+
+The stick's thread is only in the STL files. In the STEP file those two surfaces are plain.
+
+This is a hobby project, not connected with Condor. Build it at your own risk.
