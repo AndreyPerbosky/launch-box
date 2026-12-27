@@ -9,6 +9,7 @@ A compact, wired, 3D-printed joystick for [Condor 3](https://www.condorsoaring.c
 - Airbrake lever and trim wheel
 - Four buttons: push to talk, look around, gear, release. The stick clicks too
 - LCD with airspeed, altitude, vario and yaw string, live from Condor
+- Filters that hide the weak points of cheap pots and a short thumbstick: steady when held still, quick when moved, no jumps from a bad contact
 - A cover that holds the grip and the USB cable
 
 The box is 180 x 100 x 42 mm. With the travel cover on it is 184 x 104 x 69 mm, with the grip and cable inside.
