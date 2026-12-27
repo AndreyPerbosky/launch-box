@@ -13,7 +13,17 @@ A compact, wired, 3D-printed joystick for [Condor 3](https://www.condorsoaring.c
 
 The box is 180 x 100 x 42 mm. With the travel cover on it is 184 x 104 x 69 mm, with the grip and cable inside.
 
-![With the travel cover](docs/images/2_travel_cover.png)
+## Gallery
+
+| Ready to fly | Packed for travel |
+|---|---|
+| ![The box from the pilot's side](docs/images/1_pilot_view.png) | ![With the travel cover on](docs/images/2_travel_cover.png) |
+| **Inside the lid:** screen and Nano in green, pots in blue, levers and wheel in orange | **Inside the cover:** the grip and the USB cable have their own places |
+| ![Inside the lid](docs/images/3_inside_the_lid.png) | ![Inside the cover](docs/images/7_cover_inside.png) |
+| **Trim wheel and its pot** | **Base with the thumbstick** |
+| ![Trim wheel and pot](docs/images/4_trim_close_up.png) | ![Base](docs/images/6_base.png) |
+
+These are renderings of the CAD model, not photos.
 
 ## Please read first
 
