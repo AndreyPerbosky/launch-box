@@ -2,7 +2,7 @@
 
 A compact, wired, 3D-printed joystick for [Condor 3](https://www.condorsoaring.com/), made to fit in a laptop bag.
 
-![LAUNCH BOX](docs/images/1_pilot_view.png)
+![LAUNCH BOX on an airspace chart](docs/photos/photo_1_launch_box.jpg)
 
 - Stick with a real grip (roll and pitch) that unscrews for travel
 - Rudder rocker, brought back to the middle by a rubber band
@@ -14,7 +14,17 @@ A compact, wired, 3D-printed joystick for [Condor 3](https://www.condorsoaring.c
 
 The box is 180 x 100 x 42 mm. With the travel cover on it is 184 x 104 x 69 mm, with the grip and cable inside.
 
-## Gallery
+## Photos
+
+| Flying in Condor | The controls |
+|---|---|
+| <img src="docs/photos/photo_3_flying.jpg" alt="LAUNCH BOX in front of a laptop running Condor" width="380"> | <img src="docs/photos/photo_2_top_view.jpg" alt="The box from above" width="420"><br><br><img src="docs/photos/photo_4_trim_on_screen.jpg" alt="The LCD showing speed, altitude and trim" width="420"> |
+| **Packed for travel** | **Grip and USB cable inside the cover** |
+| <img src="docs/photos/photo_6_cover.jpg" alt="The closed travel cover" width="380"> | <img src="docs/photos/photo_5_packed.jpg" alt="The open cover with the grip and the cable" width="420"> |
+
+This is my own box, with painted levers and buttons. Its trim wheel is slightly different from the one in these files, see [below](#please-read-first).
+
+## CAD renderings
 
 | Ready to fly | Packed for travel |
 |---|---|
@@ -24,7 +34,7 @@ The box is 180 x 100 x 42 mm. With the travel cover on it is 184 x 104 x 69 mm, 
 | **Trim wheel and its pot** | **Base with the thumbstick** |
 | ![Trim wheel and pot](docs/images/4_trim_close_up.png) | ![Base](docs/images/6_base.png) |
 
-These are renderings of the CAD model, not photos.
+These show the version in these files, with three standard B10K pots.
 
 ## Please read first
 
