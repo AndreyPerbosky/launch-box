@@ -9,6 +9,7 @@
 vJoy device 1: X roll, Y pitch, Z airbrake, Rz rudder, slider trim, buttons 1-5 = PTT, VIEW, GEAR, REL, stick click."""
 import argparse, ctypes, json, math, os, socket, struct, sys, time
 from look_and_rudder import RudderMixer, view_pose
+from control_filters import Controls
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG = os.path.join(HERE, "stick_config.json")
@@ -16,9 +17,12 @@ AXES = ("roll", "pitch", "rudder", "brake", "trim")
 VIEW_BIT, KT, FT = 2, 1.943844, 3.28084
 DEFAULT = {
     "swap_stick": True,                 # the joystick board sits turned by 90 degrees: A0 is fore/aft, A1 is left/right
+    "filters": True,
+    "expo": {"roll": 0.35, "pitch": 0.35, "rudder": 0.25},     # 0 = straight line, higher = softer near the centre
+    "trim_points": None,                # uneven trim pot: [[reading, -1], [reading, 0], [reading, 1]], readings going up
     "port": None,                       # e.g. "COM5"; None = find the Nano
     # dead = dead zone round the middle; the rudder needs more, the rubber band does not bring it back to exactly the same place
-    "axes": {a: {"min": 0, "mid": 2046, "max": 4092, "invert": a == "roll", "dead": {"roll": 0.03, "pitch": 0.03, "rudder": 0.12}.get(a, 0.02)} for a in AXES},
+    "axes": {a: {"min": 0, "mid": 2046, "max": 4092, "invert": a in ("roll", "rudder"), "dead": {"roll": 0.03, "pitch": 0.03, "rudder": 0.12}.get(a, 0.02)} for a in AXES},
     # signs are guesses until the first flight: flip to -1 if something goes the wrong way
     "bank_sign": 1, "pitch_sign": 1, "yaw_sign": 1, "rudder_kp": 0.06, "rudder_ki": 0.05,
     "look_yaw_sign": 1, "look_pitch_sign": 1, "look_roll_sign": 1,
@@ -135,7 +139,9 @@ class Nano:
 
 class SimNano:
     """Moves every control so the whole chain can be tested without hardware."""
-    def __init__(self, port=None):
+    def __init__(self, cfg=None):
+        a = cfg["axes"] if cfg else {}
+        self.span = [(a[k]["min"], a[k]["max"]) if a else (46, 4046) for k in ("pitch", "roll", "rudder", "brake", "trim")]
         self.t0 = self.last = time.time()
         self.screen = {}
 
@@ -144,8 +150,8 @@ class SimNano:
         if now - self.last < 0.01:
             return []
         self.last, t = now, now - self.t0
-        w = lambda f, k: int(2046 + 2000 * math.sin(t * f + k))
-        body = "S,%d,%d,%d,%d,%d,%d" % (w(1, 0), w(1.3, 1), w(0.7, 0), w(0.5, 2), w(0.3, 0), 2 if int(t) % 4 >= 2 else 0)
+        w = lambda i, f, k: int((self.span[i][0] + self.span[i][1]) / 2 + (self.span[i][1] - self.span[i][0]) * 0.49 * math.sin(t * f + k))
+        body = "S,%d,%d,%d,%d,%d,%d" % (w(0, 1, 0), w(1, 1.3, 1), w(2, 0.7, 0), w(3, 0.5, 2), w(4, 0.3, 0), 2 if int(t) % 4 >= 2 else 0)
         x = 0
         for ch in body:
             x ^= ord(ch)
@@ -236,6 +242,8 @@ def run(nano, cfg, udp_port, seconds=None):
     ax, shown, t0 = cfg["axes"], {}, time.time()
     last_rx = last_step = time.time()
     next_lcd, lost, bad, good = 0.0, False, 0, 0
+    ctl = Controls(ax, scale, cfg["expo"], cfg["trim_points"]) if cfg["filters"] else None
+    rz, said = 0.0, not ctl
     print("Running. Ctrl+C to stop.")
     try:
         while seconds is None or time.time() - t0 < seconds:
@@ -244,36 +252,51 @@ def run(nano, cfg, udp_port, seconds=None):
                 p = parse(ln)
                 if p:
                     got, good = p, good + 1
+                    if ctl:
+                        v = ctl.update(order(p[0], cfg))        # every line, not only the newest
                 elif ln.startswith("S"):
                     bad += 1
             now, fresh = time.time(), tel.poll()
             joy.keep()
             if got:
                 last_rx, lost = now, False
-                raw, btn = order(got[0], cfg), got[1]
+                btn = got[1]
                 view = bool(btn & VIEW_BIT)
-                rocker = scale(raw[2], ax["rudder"], True)
-                joy.axis("x", scale(raw[0], ax["roll"], True))
-                joy.axis("y", scale(raw[1], ax["pitch"], True))
-                joy.axis("z", scale(raw[3], ax["brake"], False) * 2 - 1)
-                joy.axis("sl", scale(raw[4], ax["trim"], True))
+                if not ctl:
+                    raw = order(got[0], cfg)
+                    v = {a: scale(q, ax[a], a != "brake") for a, q in zip(AXES, raw)}
+                    v["look"] = v["rudder"]
+                if not said and ctl.start is None:
+                    said = True
+                    print("Centres taken now: " + (ctl.note or "none, the saved ones are used (a control was held or moving)"), flush=True)
+                joy.axis("x", v["roll"])
+                joy.axis("y", v["pitch"])
+                joy.axis("z", v["brake"] * 2 - 1)
+                if v["trim"] is not None:
+                    joy.axis("sl", v["trim"])
                 ys = math.degrees(tel.get("yawstringangle")) if fresh else 0.0
-                joy.axis("rz", mix.update(rocker, view, ys, now - last_step))
+                want, top = mix.update(v["rudder"], view, ys, now - last_step), 6.0 * min(0.1, now - last_step)
+                rz = rz + max(-top, min(top, want - rz)) if ctl else want       # no kick when auto rudder hands back
+                joy.axis("rz", rz)
                 joy.buttons(btn)
                 bank = math.degrees(tel.get("bank")) * cfg["bank_sign"] if fresh else 0.0
                 pitch = math.degrees(tel.get("pitch")) * cfg["pitch_sign"] if fresh else 0.0
-                y, p, r = view_pose(rocker, bank, pitch) if view else (0.0, 0.0, 0.0)
+                y, p, r = view_pose(v["look"], bank, pitch) if view else (0.0, 0.0, 0.0)
                 head.sendto(struct.pack("<6d", 0, 0, 0, y * cfg["look_yaw_sign"], p * cfg["look_pitch_sign"],
                                         r * cfg["look_roll_sign"]), ("127.0.0.1", 4242))
                 last_step = now
                 if now >= next_lcd:                 # 5 times a second, only what changed
                     next_lcd = now + 0.2
-                    for i, tx in enumerate(lcd_lines(tel, fresh), 1):
+                    text = list(lcd_lines(tel, fresh))
+                    text[1] = ctl and ctl.message() or text[1]
+                    for i, tx in enumerate(text, 1):
                         if shown.get(i) != (tx, int(now)):          # repeat every second as a heartbeat
                             nano.lcd(i, tx)
                             shown[i] = (tx, int(now))
             elif now - last_rx > (0.5 if good else 4) and not lost:      # the Nano restarts for ~2 s when the port opens
-                lost = True
+                lost, rz = True, 0.0
+                if ctl:
+                    ctl.reset()
                 print("Nano stopped answering: stick and rudder centred.")
                 for a in ("x", "y", "rz"):
                     joy.axis(a, 0.0)
@@ -297,7 +320,7 @@ if __name__ == "__main__":
     ap.add_argument("--sim", type=float, metavar="SECONDS")
     a = ap.parse_args()
     c = load_config()
-    n = SimNano() if a.sim else Nano(a.port or c["port"])
+    n = SimNano(c) if a.sim else Nano(a.port or c["port"])
     if a.calibrate:
         calibrate(n, c)
     else:
