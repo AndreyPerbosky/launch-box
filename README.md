@@ -2,7 +2,7 @@
 
 A compact, wired, 3D-printed joystick for [Condor 3](https://www.condorsoaring.com/), made to fit in a laptop bag.
 
-![LAUNCH BOX on an airspace chart](docs/photos/photo_2_top_view.jpg)
+![LAUNCH BOX, rendered from the CAD files, with painted controls and the screen on](docs/images/0_cover.jpg)
 
 - Stick with a real grip (roll and pitch) that unscrews for travel
 - Rudder rocker, brought back to the middle by a rubber band
